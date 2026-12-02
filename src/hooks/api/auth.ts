@@ -10,6 +10,7 @@ type AuthenticateFn = Norbix['api']['auth']['authenticate'];
 type BrowserSignInFn = Norbix['api']['auth']['browserSignIn'];
 type ExchangeSocialCodeFn = Norbix['api']['auth']['exchangeSocialCode'];
 type CompleteSocialSignInFn = Norbix['api']['auth']['completeSocialSignIn'];
+type SignInWithIdTokenFn = Norbix['api']['auth']['signInWithIdToken'];
 
 /**
  * Auth-related endpoints.
@@ -31,6 +32,11 @@ type CompleteSocialSignInFn = Norbix['api']['auth']['completeSocialSignIn'];
  *   code or an `error=` is handed back without a call) and sends the verifier
  *   that `norbix.api.auth.redirectToSocialSignIn` kept. Build the start URL
  *   with `useSocialSignInUrl` (pass `codeChallenge` for PKCE).
+ * - `signInWithIdToken` is the native sign-in on a phone: the app signs in
+ *   with the provider's own library (Sign in with Apple, Google Sign-In,
+ *   Facebook) and sends the token (`{ provider, idToken, rawNonce, … }`;
+ *   `createNonce()` from `@norbix.ai/ts` makes the nonce). Like `login`, it
+ *   stores the JWT on a client with no `auth` mode.
  */
 const SIGNED_IN_TAGS = [
   { type: 'MembershipUsers', id: 'LIST' },
@@ -84,6 +90,20 @@ export const apiAuth = (b: Builder) => ({
       }
       return done;
     },
+    invalidatesTags: SIGNED_IN_TAGS,
+  }),
+
+  signInWithIdToken: b.mutation<
+    Awaited<ReturnType<SignInWithIdTokenFn>>,
+    { provider: Parameters<SignInWithIdTokenFn>[0] } & Parameters<SignInWithIdTokenFn>[1]
+  >({
+    query:
+      ({ provider, ...input }) =>
+      async (norbix) => {
+        const result = await norbix.api.auth.signInWithIdToken(provider, input);
+        if (!norbix.getConfig().auth) norbix.setBearerToken(result.bearerToken);
+        return result;
+      },
     invalidatesTags: SIGNED_IN_TAGS,
   }),
 
