@@ -1138,6 +1138,8 @@ await signInWithIdToken({
 
 The browser way on a phone (also for GitHub and X): `norbix.api.auth.beginSocialSignIn(provider, { returnUrl: 'com.example.app://auth/callback' })` with an address saved in Membership → App return addresses, then `completeSocialSignInFromUrl`. There are no OAuth modes any more: `returnUrl` says where the user lands; without it, the environment's Admin Portal `/oauth/callback`. Needs the `@norbix.ai/ts` release that adds `signInWithIdToken`.
 
+Hooks for the browser way: `useBeginSocialSignIn()` gives `(provider, { returnUrl, env? }) => Promise<{ url, codeVerifier }>`; open `url` in the system browser auth session (`expo-web-browser` `openAuthSessionAsync(url, returnUrl)`), then `useCompleteSocialSignInFromUrlMutation({ callbackUrl, codeVerifier })` exchanges the code and stores the JWT on a client with no `auth` mode. The start link is on the project's own API host (`useSocialSignInUrl` too), where the gateway runs the start and the callback in the project's region.
+
 `useExchangeSocialCodeMutation({ provider, code, codeVerifier? })` is the exchange alone. A link code (`intent=link`) is never exchanged: `completeSocialSignIn` hands it back for `completeLinkIdentity` / `finishLinkIdentity`. A PKCE mismatch is `CM-ERRORS-MEMBERSHIP-058` (`context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — start again), a bad challenge `-059`; a refused `returnUrl` comes back as `error=return_url_not_allowed`.
 
 ### Reset the entire cache after login or tenant switch
