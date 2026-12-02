@@ -78,6 +78,43 @@ describe('useExchangeSocialCodeMutation', () => {
   });
 });
 
+describe('useSignInWithIdTokenMutation', () => {
+  it('POST /v3/membership/auth/social/{provider}/id-token with the token and nonce, and stores the JWT', async () => {
+    const { fetch, norbix, baseQuery } = client(tokenAnswer, { bearerToken: 'old.jwt' });
+    const result = await run(baseQuery, auth, 'signInWithIdToken', {
+      provider: 'apple',
+      idToken: 'header.payload.sig',
+      rawNonce: 'raw-1',
+      givenName: 'Anna',
+    });
+
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(init?.method).toBe('POST');
+    expect(url).toBe('https://api.test/v3/membership/auth/social/apple/id-token');
+    expect(JSON.parse(init?.body as string)).toEqual({
+      idToken: 'header.payload.sig',
+      rawNonce: 'raw-1',
+      givenName: 'Anna',
+    });
+    expect(new Headers(init?.headers).get('Authorization')).toBeNull();
+    expect(result).toMatchObject({ data: { bearerToken: 'a.b.c', userId: 'usr_1' } });
+    expect(norbix.getConfig().bearerToken).toBe('a.b.c');
+  });
+
+  it('Facebook on Android: sends the access token', async () => {
+    const { fetch, baseQuery } = client(tokenAnswer);
+    await run(baseQuery, auth, 'signInWithIdToken', { provider: 'facebook', accessToken: 'fb' });
+    expect(JSON.parse(fetch.mock.calls[0]![1]?.body as string)).toEqual({ accessToken: 'fb' });
+  });
+
+  it('without a token: an error, and no request', async () => {
+    const { fetch, baseQuery } = client(tokenAnswer);
+    const result = await run(baseQuery, auth, 'signInWithIdToken', { provider: 'google' });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(result).toHaveProperty('error');
+  });
+});
+
 describe('exchange sends no credentials', () => {
   it.each(['exchangeSocialCode', 'exchangeSocialSignInCode'])(
     '%s: no Authorization, though the client holds an old JWT',
@@ -121,7 +158,7 @@ describe('useCompleteSocialSignInMutation', () => {
 });
 
 describe('link identity mutations', () => {
-  it('startLinkIdentity: POST /v3/membership/auth/{UserId}/link-identity/start { provider, mode, returnUrl }', async () => {
+  it('startLinkIdentity: POST /v3/membership/auth/{UserId}/link-identity/start { provider, returnUrl }', async () => {
     const { fetch, baseQuery } = client(
       { authorizeUrl: 'https://accounts.example/authorize' },
       { bearerToken: 'jwt-1' },
@@ -129,7 +166,6 @@ describe('link identity mutations', () => {
     const result = await run(baseQuery, membership, 'startLinkIdentity', {
       userId: 'usr_1',
       provider: 'google',
-      mode: 'app',
       returnUrl: 'https://app.test/settings',
     });
 
@@ -138,7 +174,6 @@ describe('link identity mutations', () => {
     expect(url).toBe('https://api.test/v3/membership/auth/usr_1/link-identity/start');
     expect(JSON.parse(init?.body as string)).toEqual({
       provider: 'google',
-      mode: 'app',
       returnUrl: 'https://app.test/settings',
     });
     expect(result).toEqual({ data: { authorizeUrl: 'https://accounts.example/authorize' } });
@@ -217,12 +252,11 @@ describe('PKCE through the hooks', () => {
 });
 
 describe('useSocialSignInUrl', () => {
-  it('builds the start URL with the project id, mode and an encoded returnUrl', () => {
+  it('builds the start URL with the project id and an encoded returnUrl, no mode', () => {
     const { norbix, fetch } = client({}, { env: 'TEST' });
     const { result } = renderHook(
       () =>
         useSocialSignInUrl('google', {
-          mode: 'Admin portal & app',
           returnUrl: 'https://app.test/cb?x=1',
         }),
       {
@@ -231,7 +265,7 @@ describe('useSocialSignInUrl', () => {
     );
     expect(result.current).toBe(
       'https://api.test/v3/membership/auth/social/google?projectId=pr_1&env=TEST' +
-        '&mode=Admin%20portal%20%26%20app&returnUrl=https%3A%2F%2Fapp.test%2Fcb%3Fx%3D1',
+        '&returnUrl=https%3A%2F%2Fapp.test%2Fcb%3Fx%3D1',
     );
     expect(fetch).not.toHaveBeenCalled();
   });

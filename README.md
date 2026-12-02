@@ -1119,6 +1119,25 @@ await completeLink({ userId }).unwrap(); // { kind: 'linked', provider } | …
 // useFinishLinkIdentityMutation({ userId, code, codeVerifier }).
 ```
 
+**React Native / Expo, the native way.** Sign in with the provider's own library (`expo-apple-authentication`, `@react-native-google-signin/google-signin`, `react-native-fbsdk-next`) and send the token with `useSignInWithIdTokenMutation`. It stores the JWT on a client with no `auth` mode, like `login`. The library code for each provider is in the core SDK's [docs/api/auth.md](https://github.com/norbix-code/sdk-ts/blob/main/docs/api/auth.md#social-sign-in-in-react-native-and-expo).
+
+```tsx
+import { createNonce } from '@norbix.ai/ts';
+
+const [signInWithIdToken] = useSignInWithIdTokenMutation();
+const { rawNonce, hashedNonce } = createNonce();
+const credential = await AppleAuthentication.signInAsync({ requestedScopes, nonce: hashedNonce });
+await signInWithIdToken({
+  provider: 'apple', // google, apple, microsoft, okta, facebook
+  idToken: credential.identityToken!,
+  rawNonce,
+  givenName: credential.fullName?.givenName ?? undefined, // Apple, first sign-in only
+  familyName: credential.fullName?.familyName ?? undefined,
+}).unwrap();
+```
+
+The browser way on a phone (also for GitHub and X): `norbix.api.auth.beginSocialSignIn(provider, { returnUrl: 'com.example.app://auth/callback' })` with an address saved in Membership → App return addresses, then `completeSocialSignInFromUrl`. There are no OAuth modes any more: `returnUrl` says where the user lands; without it, the environment's Admin Portal `/oauth/callback`. Needs the `@norbix.ai/ts` release that adds `signInWithIdToken`.
+
 `useExchangeSocialCodeMutation({ provider, code, codeVerifier? })` is the exchange alone. A link code (`intent=link`) is never exchanged: `completeSocialSignIn` hands it back for `completeLinkIdentity` / `finishLinkIdentity`. A PKCE mismatch is `CM-ERRORS-MEMBERSHIP-058` (`context.Reason` `verifier_missing`, `verifier_wrong` or `challenge_missing`; the code is used up — start again), a bad challenge `-059`; a refused `returnUrl` comes back as `error=return_url_not_allowed`.
 
 ### Reset the entire cache after login or tenant switch

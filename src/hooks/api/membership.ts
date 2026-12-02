@@ -132,15 +132,14 @@ export const apiMembership = (b: Builder) => ({
     {
       userId: string;
       provider: Parameters<StartLinkIdentity>[1];
-      mode?: string;
       returnUrl?: string;
       codeChallenge?: string;
     }
   >({
     query:
-      ({ userId, provider, mode, returnUrl, codeChallenge }) =>
+      ({ userId, provider, returnUrl, codeChallenge }) =>
       (norbix) =>
-        norbix.api.membership.startLinkIdentity(userId, provider, { mode, returnUrl, codeChallenge }),
+        norbix.api.membership.startLinkIdentity(userId, provider, { returnUrl, codeChallenge }),
   }),
 
   finishLinkIdentity: b.mutation<
