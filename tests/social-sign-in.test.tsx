@@ -1,4 +1,4 @@
-/* global Headers, Response, RequestInit */
+/* global Headers, Response, RequestInit, URL */
 import { Norbix } from '@norbix.ai/ts';
 import { renderHook } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { createNorbixBaseQuery } from '../src/baseQuery.js';
 import { apiAuth } from '../src/hooks/api/auth.js';
 import { apiMembership } from '../src/hooks/api/membership.js';
-import { NorbixProvider, useSocialSignInUrl } from '../src/provider.js';
+import { NorbixProvider, useBeginSocialSignIn, useSocialSignInUrl } from '../src/provider.js';
 
 /**
  * Social sign-in and link identity hooks drive the real `@norbix.ai/ts`
@@ -268,5 +268,59 @@ describe('useSocialSignInUrl', () => {
         '&returnUrl=https%3A%2F%2Fapp.test%2Fcb%3Fx%3D1',
     );
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('native social sign-in (sup_5mQE)', () => {
+  // A real Norbix project id: the SDK builds the start on that project's own host.
+  const FRANKFURT = 'pr_Igqs1AfB4AZIwIJ7K9xgs';
+  const FRANKFURT_HOST = 'https://pr-75af6526cea04a7486d4be6198c6e709.api.norbix.ai/';
+
+  it("useSocialSignInUrl builds the start on the project's own host, never the shared api.norbix.ai", () => {
+    const norbix = new Norbix({ projectId: FRANKFURT, apiKey: 'k', fetch: vi.fn() as never }, { envSource: {} });
+    const { result } = renderHook(() => useSocialSignInUrl('google'), {
+      wrapper: ({ children }) => <NorbixProvider client={norbix}>{children}</NorbixProvider>,
+    });
+    expect(result.current.startsWith(`${FRANKFURT_HOST}v3/membership/auth/social/google?`)).toBe(true);
+  });
+
+  it('useBeginSocialSignIn gives the start URL with the app returnUrl and a PKCE challenge, and a verifier; no request', async () => {
+    const { norbix, fetch } = client({}, { env: 'TEST' });
+    const { result } = renderHook(() => useBeginSocialSignIn(), {
+      wrapper: ({ children }) => <NorbixProvider client={norbix}>{children}</NorbixProvider>,
+    });
+    const start = await result.current('apple', { returnUrl: 'com.example.shop://auth/callback' });
+
+    const url = new URL(start.url);
+    expect(`${url.origin}${url.pathname}`).toBe('https://api.test/v3/membership/auth/social/apple');
+    expect(url.searchParams.get('returnUrl')).toBe('com.example.shop://auth/callback');
+    expect(url.searchParams.get('env')).toBe('TEST');
+    expect(url.searchParams.get('codeChallenge')).toMatch(/^[A-Za-z0-9_-]{43}$/);
+    expect(start.codeVerifier.length).toBeGreaterThanOrEqual(43);
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('completeSocialSignInFromUrl exchanges the app-scheme callback code with the verifier and stores the JWT', async () => {
+    const { fetch, norbix, baseQuery } = client(tokenAnswer);
+    const result = await run(baseQuery, auth, 'completeSocialSignInFromUrl', {
+      callbackUrl: 'com.example.shop://auth/callback?code=c1&provider=apple',
+      codeVerifier: 'v'.repeat(43),
+    });
+
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(url).toBe('https://api.test/v3/membership/auth/social/apple/exchange');
+    expect(JSON.parse(init?.body as string)).toEqual({ code: 'c1', codeVerifier: 'v'.repeat(43) });
+    expect(result).toMatchObject({ data: { kind: 'signedIn', provider: 'apple' } });
+    expect(norbix.getConfig().bearerToken).toBe('a.b.c');
+  });
+
+  it('completeSocialSignInFromUrl hands an error back without a request', async () => {
+    const { fetch, baseQuery } = client(tokenAnswer);
+    const result = await run(baseQuery, auth, 'completeSocialSignInFromUrl', {
+      callbackUrl: 'com.example.shop://auth/callback?error=access_denied&provider=google',
+      codeVerifier: 'v'.repeat(43),
+    });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ data: { kind: 'error', error: 'access_denied' } });
   });
 });

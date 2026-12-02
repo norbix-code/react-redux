@@ -11,6 +11,7 @@ type BrowserSignInFn = Norbix['api']['auth']['browserSignIn'];
 type ExchangeSocialCodeFn = Norbix['api']['auth']['exchangeSocialCode'];
 type CompleteSocialSignInFn = Norbix['api']['auth']['completeSocialSignIn'];
 type SignInWithIdTokenFn = Norbix['api']['auth']['signInWithIdToken'];
+type CompleteSocialSignInFromUrlFn = Norbix['api']['auth']['completeSocialSignInFromUrl'];
 
 /**
  * Auth-related endpoints.
@@ -103,6 +104,27 @@ export const apiAuth = (b: Builder) => ({
         const result = await norbix.api.auth.signInWithIdToken(provider, input);
         if (!norbix.getConfig().auth) norbix.setBearerToken(result.bearerToken);
         return result;
+      },
+    invalidatesTags: SIGNED_IN_TAGS,
+  }),
+
+  /**
+   * Native apps (React Native / Expo): the other half of `useBeginSocialSignIn`. Reads the app callback the auth
+   * session ended on and, for a sign-in code, exchanges it with the kept `codeVerifier`; stores the JWT on a client
+   * with no `auth` mode, like `completeSocialSignIn`.
+   */
+  completeSocialSignInFromUrl: b.mutation<
+    Awaited<ReturnType<CompleteSocialSignInFromUrlFn>>,
+    { callbackUrl: string; codeVerifier: string }
+  >({
+    query:
+      ({ callbackUrl, codeVerifier }) =>
+      async (norbix) => {
+        const done = await norbix.api.auth.completeSocialSignInFromUrl(callbackUrl, { codeVerifier });
+        if (done.kind === 'signedIn' && !norbix.getConfig().auth) {
+          norbix.setBearerToken(done.result.bearerToken);
+        }
+        return done;
       },
     invalidatesTags: SIGNED_IN_TAGS,
   }),

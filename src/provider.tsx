@@ -105,3 +105,16 @@ export function useSocialSignInUrl(
 ): string {
   return useNorbix().api.auth.socialSignInUrl(provider, options);
 }
+
+/**
+ * Native apps (React Native / Expo): a function that begins a social sign-in —
+ * `norbix.api.auth.beginSocialSignIn(provider, { returnUrl, env })` → `{ url, codeVerifier }`.
+ * Open `url` in the system browser auth session (`expo-web-browser`
+ * `openAuthSessionAsync`), keep `codeVerifier` in memory, and pass both to
+ * `useCompleteSocialSignInFromUrlMutation` when the app's callback opens.
+ * `returnUrl` is the app link, saved in Membership → App return addresses.
+ */
+export function useBeginSocialSignIn(): Norbix['api']['auth']['beginSocialSignIn'] {
+  const norbix = useNorbix();
+  return (provider, options) => norbix.api.auth.beginSocialSignIn(provider, options);
+}
