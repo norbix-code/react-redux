@@ -23,14 +23,15 @@ export type { NorbixProviderProps } from './provider.js';
 export { createNorbixBaseQuery } from './baseQuery.js';
 export type { NorbixCall, GetNorbixClient } from './baseQuery.js';
 export { serializeNorbixError } from './errors.js';
-export type { SerializedNorbixError, SerializedNorbixErrorItem } from './errors.js';
+export type {
+  SerializedNorbixError,
+  SerializedNorbixErrorItem,
+  SerializedSignInCodeStep,
+} from './errors.js';
 
 // Endpoint helpers for app-side `injectEndpoints` patterns.
 export { buildIntegrationsEndpoints } from './helpers/integrations.js';
-export type {
-  BuildIntegrationsOptions,
-  IntegrationEndpointKeys,
-} from './helpers/integrations.js';
+export type { BuildIntegrationsOptions, IntegrationEndpointKeys } from './helpers/integrations.js';
 
 // Re-export for app-side endpoint factories that want to enforce the same
 // tag taxonomy as the canonical hooks.
