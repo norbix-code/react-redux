@@ -158,35 +158,35 @@ A _curated_ set of hooks for the most common endpoints. Every hook is end-to-end
 
 ### Hub surface — `norbix.hub.*`
 
-| Hook                               | Wraps                                   | Cache tags                                     |
-| ---------------------------------- | --------------------------------------- | ---------------------------------------------- |
-| `useGetAccountProfileQuery`        | `hub.account.getAccountProfile`         | provides `Account`                             |
-| `useGetAccountStatusQuery`         | `hub.account.getAccountStatus`          | provides `Account`                             |
-| `useUpdateAccountProfileMutation`  | `hub.account.updateAccountProfile`      | invalidates `Account`                          |
-| `useGetProjectsQuery`              | `hub.account.getProjects`               | provides `Projects`                            |
-| `useGetProjectQuery`               | `hub.account.getProject`                | provides `Projects`                            |
-| `useCreateProjectMutation`         | `hub.account.createProject`             | invalidates `Projects`                         |
-| `useDeleteProjectMutation`         | `hub.account.deleteProject`             | invalidates `Projects`                         |
-| `useListRegionsQuery`              | `hub.regions.list`                      | provides `Regions`                             |
-| `useUpdateProjectRegionsMutation`  | `hub.regions.updateProjectRegions`      | invalidates `Regions` + `Projects`             |
-| `useGetDatabaseSchemasQuery`       | `hub.database.getDatabaseSchemas`       | provides `Schema/LIST`                         |
-| `useGetDatabaseSchemaQuery`        | `hub.database.getDatabaseSchema`        | provides `Schema/<id>`                         |
-| `useSaveDatabaseSchemaMutation`    | `hub.database.saveDatabaseSchema`       | invalidates `Schema/LIST`                      |
-| `useRenameDatabaseSchemaMutation`  | `hub.database.renameDatabaseSchema`     | invalidates `Schema/LIST` + `Schema/<id>`      |
-| `usePublishDatabaseSchemaMutation` | `hub.database.publishDatabaseSchema`    | invalidates `Schema` + `Collection`            |
-| `useDeleteDatabaseSchemaMutation`  | `hub.database.deleteDatabaseSchema`     | invalidates `Schema/LIST` + `Collection`       |
-| `useGetEmailTemplatesQuery`        | `hub.notifications.getEmailTemplates`   | provides `Notification/EMAIL_TEMPLATE_LIST`    |
-| `useGetEmailTemplateQuery`         | `hub.notifications.getEmailTemplate`    | provides `Notification/EMAIL_TEMPLATE/<id>`    |
-| `useCreateEmailTemplateMutation`   | `hub.notifications.createEmailTemplate` | invalidates `Notification/EMAIL_TEMPLATE_LIST` |
-| `useUpdateEmailTemplateMutation`   | `hub.notifications.updateEmailTemplate` | invalidates list + per-id                      |
-| `useDeleteEmailTemplateMutation`   | `hub.notifications.deleteEmailTemplate` | invalidates list                               |
-| `useUpdateEmailClickTrackingMutation` | `hub.notifications.updateEmailClickTracking` (email click ids on / off; core SDK 4.56.0+) | invalidates `Projects` (the switch is `emailClickTracking` on the project) |
-| `useRecordEmailClicksMutation` | `hub.notifications.recordEmailClicks` (1–500 clicks handed back with their `nblid`; core SDK 4.56.0+) | invalidates `EmailCampaigns` |
-| `useTestFilesIntegrationMutation`  | `hub.files.testFilesIntegration`        | —                                              |
-| `useMakeFilePublicMutation`        | `hub.files.makeFilePublic`              | invalidates `Files`                            |
-| `useMakeFilePrivateMutation`       | `hub.files.makeFilePrivate`             | invalidates `Files`                            |
-| `useMakeFolderPublicMutation`      | `hub.files.makeFolderPublic`            | invalidates `Files`                            |
-| `useMakeFolderPrivateMutation`     | `hub.files.makeFolderPrivate`           | invalidates `Files`                            |
+| Hook                                  | Wraps                                                                                                 | Cache tags                                                                 |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `useGetAccountProfileQuery`           | `hub.account.getAccountProfile`                                                                       | provides `Account`                                                         |
+| `useGetAccountStatusQuery`            | `hub.account.getAccountStatus`                                                                        | provides `Account`                                                         |
+| `useUpdateAccountProfileMutation`     | `hub.account.updateAccountProfile`                                                                    | invalidates `Account`                                                      |
+| `useGetProjectsQuery`                 | `hub.account.getProjects`                                                                             | provides `Projects`                                                        |
+| `useGetProjectQuery`                  | `hub.account.getProject`                                                                              | provides `Projects`                                                        |
+| `useCreateProjectMutation`            | `hub.account.createProject`                                                                           | invalidates `Projects`                                                     |
+| `useDeleteProjectMutation`            | `hub.account.deleteProject`                                                                           | invalidates `Projects`                                                     |
+| `useListRegionsQuery`                 | `hub.regions.list`                                                                                    | provides `Regions`                                                         |
+| `useUpdateProjectRegionsMutation`     | `hub.regions.updateProjectRegions`                                                                    | invalidates `Regions` + `Projects`                                         |
+| `useGetDatabaseSchemasQuery`          | `hub.database.getDatabaseSchemas`                                                                     | provides `Schema/LIST`                                                     |
+| `useGetDatabaseSchemaQuery`           | `hub.database.getDatabaseSchema`                                                                      | provides `Schema/<id>`                                                     |
+| `useSaveDatabaseSchemaMutation`       | `hub.database.saveDatabaseSchema`                                                                     | invalidates `Schema/LIST`                                                  |
+| `useRenameDatabaseSchemaMutation`     | `hub.database.renameDatabaseSchema`                                                                   | invalidates `Schema/LIST` + `Schema/<id>`                                  |
+| `usePublishDatabaseSchemaMutation`    | `hub.database.publishDatabaseSchema`                                                                  | invalidates `Schema` + `Collection`                                        |
+| `useDeleteDatabaseSchemaMutation`     | `hub.database.deleteDatabaseSchema`                                                                   | invalidates `Schema/LIST` + `Collection`                                   |
+| `useGetEmailTemplatesQuery`           | `hub.notifications.getEmailTemplates`                                                                 | provides `Notification/EMAIL_TEMPLATE_LIST`                                |
+| `useGetEmailTemplateQuery`            | `hub.notifications.getEmailTemplate`                                                                  | provides `Notification/EMAIL_TEMPLATE/<id>`                                |
+| `useCreateEmailTemplateMutation`      | `hub.notifications.createEmailTemplate`                                                               | invalidates `Notification/EMAIL_TEMPLATE_LIST`                             |
+| `useUpdateEmailTemplateMutation`      | `hub.notifications.updateEmailTemplate`                                                               | invalidates list + per-id                                                  |
+| `useDeleteEmailTemplateMutation`      | `hub.notifications.deleteEmailTemplate`                                                               | invalidates list                                                           |
+| `useUpdateEmailClickTrackingMutation` | `hub.notifications.updateEmailClickTracking` (email click ids on / off; core SDK 4.56.0+)             | invalidates `Projects` (the switch is `emailClickTracking` on the project) |
+| `useRecordEmailClicksMutation`        | `hub.notifications.recordEmailClicks` (1–500 clicks handed back with their `nblid`; core SDK 4.56.0+) | invalidates `EmailCampaigns`                                               |
+| `useTestFilesIntegrationMutation`     | `hub.files.testFilesIntegration`                                                                      | —                                                                          |
+| `useMakeFilePublicMutation`           | `hub.files.makeFilePublic`                                                                            | invalidates `Files`                                                        |
+| `useMakeFilePrivateMutation`          | `hub.files.makeFilePrivate`                                                                           | invalidates `Files`                                                        |
+| `useMakeFolderPublicMutation`         | `hub.files.makeFolderPublic`                                                                          | invalidates `Files`                                                        |
+| `useMakeFolderPrivateMutation`        | `hub.files.makeFolderPrivate`                                                                         | invalidates `Files`                                                        |
 
 > **Need a hook we don't ship?** Two options. (1) Drop down to the SDK with `useNorbix()` for a one-off call. (2) Add a new file under `src/hooks/api/` or `src/hooks/hub/`, follow the pattern of the others, and open a PR.
 
@@ -241,15 +241,15 @@ Every `hub.database` method (74) and every `api.database` method (22) of `@norbi
 
 The module enable / disable hooks were always mutations, so nothing changes in your code. Membership and Database are always on: they have no switch hooks. From `@norbix.ai/ts` 4.10.0 they send `PUT` instead of `GET` on the wire, matching the gateway:
 
-| Hooks                                                         | Route                                                | Cache                          |
-| ------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------ |
-| `useEnableFilesMutation`, `useDisableFilesMutation`           | `PUT /{version}/files/enable\|disable`               | invalidates `Files`            |
-| `useEnableLoggingMutation`, `useDisableLoggingMutation`       | `PUT /{version}/logs/enable\|disable`                | invalidates `Logs`             |
-| `useEnablePaymentsMutation`, `useDisablePaymentsMutation`     | `PUT /{version}/payments/enable\|disable`            | invalidates `Payments`         |
-| `useGetPaymentsWebhookLogQuery`                               | `GET /{version}/payments/webhooks/log`               | provides `PaymentIntegrations` |
-| `useEnableEmailMutation`, `useDisableEmailMutation`           | `PUT /{version}/notifications/email/enable\|disable` | invalidates `Emails`           |
-| `useEnableSmsMutation`, `useDisableSmsMutation`               | `PUT /{version}/notifications/sms/enable\|disable`   | invalidates `Sms`              |
-| `useEnablePushMutation`, `useDisablePushMutation`             | `PUT /{version}/notifications/push/enable\|disable`  | invalidates `Push`             |
+| Hooks                                                     | Route                                                | Cache                          |
+| --------------------------------------------------------- | ---------------------------------------------------- | ------------------------------ |
+| `useEnableFilesMutation`, `useDisableFilesMutation`       | `PUT /{version}/files/enable\|disable`               | invalidates `Files`            |
+| `useEnableLoggingMutation`, `useDisableLoggingMutation`   | `PUT /{version}/logs/enable\|disable`                | invalidates `Logs`             |
+| `useEnablePaymentsMutation`, `useDisablePaymentsMutation` | `PUT /{version}/payments/enable\|disable`            | invalidates `Payments`         |
+| `useGetPaymentsWebhookLogQuery`                           | `GET /{version}/payments/webhooks/log`               | provides `PaymentIntegrations` |
+| `useEnableEmailMutation`, `useDisableEmailMutation`       | `PUT /{version}/notifications/email/enable\|disable` | invalidates `Emails`           |
+| `useEnableSmsMutation`, `useDisableSmsMutation`           | `PUT /{version}/notifications/sms/enable\|disable`   | invalidates `Sms`              |
+| `useEnablePushMutation`, `useDisablePushMutation`         | `PUT /{version}/notifications/push/enable\|disable`  | invalidates `Push`             |
 
 The gateway still answers the old `GET` on these paths for now (it logs a deprecation warning) and will drop it after gateway 0.2, so upgrade the core SDK before then. The scheduler switch moved to `PUT` earlier (core SDK 4.6.0). The code module (`hub.code`) has no hooks in this package yet; call `useNorbix().hub.code.enableCode(...)` directly.
 
@@ -1081,6 +1081,33 @@ const projectId = useSelector(selectCurrentProjectId);
 const { data } = useGetProjectQuery({ id: projectId }, { skip: !projectId });
 ```
 
+### Sign-in code (a code by e-mail after the password)
+
+A project can ask every password sign-in for a 6-digit code sent to the login's e-mail address (Membership → Settings → Authentication in Norbix Cloud; setting `RequireSignInEmailCode`). There are no extra hooks. The first `login` (or `signIn`) call with the right password fails, and its error has `signInCode`: `{ kind: 'codeNeeded', method: 'EmailCode', sentTo: 'to•••@example.com' }`. Nobody is signed in yet. Show a code field and call the same mutation again with the same user name and password plus the code. The same call without a code sends a new one (nothing new within 30 seconds). Keep the password in component state only, never in the store.
+
+```tsx
+const [login] = useLoginMutation();
+
+try {
+  await login({ userName, password }).unwrap();
+} catch (error) {
+  const step = (error as SerializedNorbixError).signInCode;
+  if (step?.kind === 'codeNeeded') showCodeScreen(step.sentTo);
+}
+// later, with the code the user typed:
+await login({ userName, password, signInCode: code }).unwrap();
+```
+
+| `signInCode.kind` | gateway code (HTTP 401)          | what to do                                       |
+| ----------------- | -------------------------------- | ------------------------------------------------ |
+| `codeNeeded`      | `CM-ERRORS-MEMBERSHIP-USERS-055` | ask for the code; `sentTo` is the masked address |
+| `wrongCode`       | `…-056`                          | wrong, used or older than 10 minutes: type again |
+| `locked`          | `…-057`                          | five wrong codes: locked for 30 minutes          |
+| `tooManyCodes`    | `…-058`                          | five codes sent within 30 minutes: wait          |
+| `cannotSend`      | `…-059`                          | the project cannot send the e-mail right now     |
+
+The `signInCode` input needs the `@norbix.ai/ts` release that adds it (the one after 4.87.0). With an older one, `login` takes the code as `meta: { signInCode: code }`; the error's `signInCode` is filled either way.
+
 ### Cookie sessions in the browser
 
 For a client with `auth: { type: 'browserSession' }`. Use these instead of `useLoginMutation` and `useLogoutMutation`: `login()` refuses a session client with `NORBIX_AUTH_CONFIG`, and `logout()` only clears local state.
@@ -1103,7 +1130,9 @@ Google, Apple, Microsoft, GitHub, Facebook, X and Okta for project users (core S
 // The button: PKCE by default — the core SDK keeps the verifier in sessionStorage and sends its challenge.
 const norbix = useNorbix();
 const onClick = () =>
-  norbix.api.auth.redirectToSocialSignIn('google', { returnUrl: `${location.origin}/oauth/callback` });
+  norbix.api.auth.redirectToSocialSignIn('google', {
+    returnUrl: `${location.origin}/oauth/callback`,
+  });
 // (A plain link: useSocialSignInUrl('google', { returnUrl, codeChallenge }) with your own createPkcePair().)
 
 // /oauth/callback: exchanges ?code=… (2 minutes, once) with the kept verifier and stores the JWT on a client with no `auth` mode.
