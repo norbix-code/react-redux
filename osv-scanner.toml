@@ -225,3 +225,24 @@ reason = "glob 13.0.6 is bundled inside the npm package (release tool), developm
 id = "GHSA-c859-jr93-m5j4"
 ignoreUntil = 2027-01-31T00:00:00Z
 reason = "minimatch 10.2.5 is bundled inside the npm package and 10.2.6 is a top-level development dependency of the build tools; neither is in the published package; the fix is a major (11). Owner approved 2026-12-03 (same reason as 2026-10-31)."
+
+# Added 2026-12-08 (sign-in code clients, dependency round; owner: "Yes, add them"): four new advisories on npm's bundled glob and tar.
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "glob 13.0.6 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is glob 14.0.6, which npm 12.2.3, the latest, does not bundle yet. Dev-only, never shipped in @norbix.ai/react-redux (npm ls --omit=dev: empty). Owner decision 2026-12-08: ignore until 2027-01-01, then re-check."
+
+[[IgnoredVulns]]
+id = "GHSA-343g-5v7x-x325"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is tar 8.0.0, which npm 12.2.3, the latest, does not bundle yet. Dev-only, never shipped in @norbix.ai/react-redux (npm ls --omit=dev: empty). Owner decision 2026-12-08: ignore until 2027-01-01, then re-check."
+
+[[IgnoredVulns]]
+id = "GHSA-5qxq-cgm8-6j7r"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is tar 8.0.0, which npm 12.2.3, the latest, does not bundle yet. Dev-only, never shipped in @norbix.ai/react-redux (npm ls --omit=dev: empty). Owner decision 2026-12-08: ignore until 2027-01-01, then re-check."
+
+[[IgnoredVulns]]
+id = "GHSA-9239-v992-p74f"
+ignoreUntil = 2027-01-01T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is tar 8.0.0, which npm 12.2.3, the latest, does not bundle yet. Dev-only, never shipped in @norbix.ai/react-redux (npm ls --omit=dev: empty). Owner decision 2026-12-08: ignore until 2027-01-01, then re-check."
