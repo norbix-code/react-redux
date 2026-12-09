@@ -10,7 +10,8 @@ import { buildEndpoints } from '../src/hooks/index.js';
 
 /**
  * The Workflows (beta) hooks: 26 on `hub.code`, 4 on `api.code` (gateway
- * contract Code.Workflows.md §7, core SDK 4.39.0). The hooks are a 1:1
+ * contract Code.Workflows.md §7, core SDK 4.39.0), and the Marketplace
+ * function invoke on `api.code` (Code.Marketplace.md §8, core SDK 4.90.0). The hooks are a 1:1
  * wrapper, so the contract is: each hook reaches the right SDK method with
  * the caller's arguments, is a query or a mutation as expected, carries the
  * cache tags, and — through the real `@norbix.ai/ts` client with a fake
@@ -46,6 +47,7 @@ type Case = [
 const WF = 'wf_6Qp1dW2kRm8NsT4vYc0Hb';
 const RUN = 'wfr_4hT2b9QkLm3XcT1yRfGh7a';
 const TOKEN = 'rl_3kLm9QwErTyU0aSdFgHjKl';
+const FUNC = 'func_4hT2b9QkLm3XcT1yRfGh7a';
 const W = `/code/workflows/${WF}`;
 const R = `/code/workflows/runs/${RUN}`;
 const DEFINITION = { name: 'Order approval', steps: [{ id: 'approve', type: 'approval' }] };
@@ -178,7 +180,7 @@ const HUB_CASES: Case[] = [
   ],
 ];
 
-/** Same shape for the 4 `api.code` hooks; the SDK method is the key without `Api`. */
+/** Same shape for the 5 `api.code` hooks (4 workflow, 1 Marketplace invoke); the SDK method is the key without `Api`. */
 const API_CASES: Case[] = [
   [
     'getCodeWorkflowWaitingRunsApi',
@@ -212,6 +214,14 @@ const API_CASES: Case[] = [
     { token: TOKEN },
     {},
   ],
+  [
+    'invokeMarketplaceFunctionApi',
+    'mutation',
+    'POST',
+    `/code/marketplace/functions/${FUNC}/invoke`,
+    { functionViewId: FUNC, payload: { text: 'house', target: 'lt' } },
+    { payload: { text: 'house', target: 'lt' } },
+  ],
 ];
 
 const sdkName = (key: string) => key.replace(/Api$/, '');
@@ -226,7 +236,7 @@ const api = apiCode(fakeBuilder()) as unknown as Record<string, Def>;
 const tag = (id: string) => ({ type: 'CodeWorkflows', id });
 
 describe('hubCodeWorkflows / apiCode', () => {
-  it('wraps the 26 workflow methods of hub.code and the 4 of api.code', () => {
+  it('wraps the 26 workflow methods of hub.code and the 5 of api.code', () => {
     expect(Object.keys(hub).sort()).toEqual(HUB_CASES.map((c) => c[0]).sort());
     expect(Object.keys(api).sort()).toEqual(API_CASES.map((c) => c[0]).sort());
   });
@@ -463,5 +473,74 @@ describe('workflow hooks through the real SDK (fake fetch)', () => {
     const { seen, result } = run(host === 'hub' ? hub : api, key, { token: TOKEN }, false);
     await expectWire(seen, result, origin, verb, `/code/workflows/resume/${TOKEN}`, {});
     expect(seen[0]!.headers.get('Authorization')).toBeNull();
+  });
+});
+
+// The Marketplace function invoke on the API host (core SDK 4.90.0): it touches no cache tag, and
+// a user over a built-in's per-user limit gets an error with the status, the gateway code and
+// when to try again — after one request (a POST is not resent, so the call is not paid twice).
+describe('invokeMarketplaceFunctionApi', () => {
+  it('touches no cache tag', () => {
+    expect(api['invokeMarketplaceFunctionApi']!.invalidatesTags).toBeUndefined();
+    expect(api['invokeMarketplaceFunctionApi']!.providesTags).toBeUndefined();
+  });
+
+  it("over a user's limit: one request, an error with 429, the code and retryAfterSeconds", async () => {
+    type FetchFn = typeof globalThis.fetch;
+    const limit =
+      'One user may call this function 30 times a minute, and that is used up. Try again in 41 seconds.';
+    const seen: string[] = [];
+    const fetchImpl = vi.fn(async (...[input]: Parameters<FetchFn>) => {
+      seen.push(String(input));
+      return new globalThis.Response(
+        JSON.stringify({
+          isSuccess: false,
+          output: { reason: 'limit', message: limit },
+          responseStatus: {
+            errorCode: 'CM-ERRORS-MARKETPLACE-055',
+            message: limit,
+            errors: [
+              {
+                errorCode: 'CM-ERRORS-MARKETPLACE-055',
+                message: limit,
+                context: { Limit: 'perMinute', Max: '30' },
+              },
+            ],
+          },
+        }),
+        { status: 429, headers: { 'Content-Type': 'application/json', 'Retry-After': '41' } },
+      );
+    }) as unknown as FetchFn;
+    const norbix = new Norbix({
+      projectId: 'test-project',
+      bearerToken: 'test-token',
+      apiVersion: 'v2',
+      hubVersion: 'v2',
+      baseUrl: { api: 'https://api.norbix.io', hub: 'https://hub.norbix.io' },
+      fetch: fetchImpl,
+    });
+    const baseQuery = createNorbixBaseQuery(() => norbix);
+
+    const { error } = (await baseQuery(
+      api['invokeMarketplaceFunctionApi']!.query({
+        functionViewId: FUNC,
+        payload: { text: 'house', target: 'lt' },
+      }) as never,
+      {} as never,
+      {},
+    )) as { error?: Record<string, unknown> };
+
+    expect(seen).toEqual([`https://api.norbix.io/v2/code/marketplace/functions/${FUNC}/invoke`]);
+    expect({
+      httpStatus: error?.['httpStatus'],
+      errorCode: error?.['errorCode'],
+      retryAfterSeconds: error?.['retryAfterSeconds'],
+      message: error?.['message'],
+    }).toEqual({
+      httpStatus: 429,
+      errorCode: 'CM-ERRORS-MARKETPLACE-055',
+      retryAfterSeconds: 41,
+      message: limit,
+    });
   });
 });
