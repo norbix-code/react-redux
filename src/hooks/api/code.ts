@@ -1,5 +1,5 @@
 // `norbix.api.code` — Workflows (beta) for your app's users, 4 endpoints
-// (core SDK 4.39.0).
+// (core SDK 4.39.0), and the Marketplace function invoke (core SDK 4.90.0).
 //
 // The gateway routes behind these hooks, so the endpoint-coverage matrix can
 // see them (it looks for the route string in the source). This file never
@@ -9,6 +9,7 @@
 //   POST   /{version}/code/workflows/runs/{RunId}/resume
 //   GET    /{version}/code/workflows/resume/{Token}
 //   POST   /{version}/code/workflows/resume/{Token}
+//   POST   /{version}/code/marketplace/functions/{FunctionViewId}/invoke
 import type { Norbix } from '@norbix.ai/ts';
 
 import type { Builder } from '../index.js';
@@ -18,6 +19,7 @@ type GetWaitingRuns = Norbix['api']['code']['getCodeWorkflowWaitingRuns'];
 type Resume = Norbix['api']['code']['resumeCodeWorkflowRun'];
 type OpenLink = Norbix['api']['code']['openCodeWorkflowResumeLink'];
 type UseLink = Norbix['api']['code']['useCodeWorkflowResumeLink'];
+type InvokeFunction = Norbix['api']['code']['invokeMarketplaceFunction'];
 
 const T = 'CodeWorkflows' as const;
 const RUNS = { type: T, id: 'RUNS' };
@@ -50,6 +52,11 @@ const linkTag = (arg: unknown) => ({
  * Tags (type `CodeWorkflows`, shared with the Hub hooks): `RUNS` for the run
  * lists, `RUN:<runId>` for one run, `LINK:<token>` for a link. A resume
  * invalidates `RUNS` and the run.
+ *
+ * `invokeMarketplaceFunctionApi` calls an installed Marketplace function as
+ * the signed-in user and touches no cache tag (like the Hub hook). Over a
+ * built-in's per-user limit its `error` carries `httpStatus` 429, `errorCode`
+ * `CM-ERRORS-MARKETPLACE-055` and `retryAfterSeconds`; the POST is not resent.
  */
 export const apiCode = (b: Builder) => ({
   /** Beta: runs waiting on someone (`status?`, `waitingKind?`, `assignee?` — `me` or `usr_…`, `workflowId?`, `key?`, paging). */
@@ -74,5 +81,10 @@ export const apiCode = (b: Builder) => ({
   useCodeWorkflowResumeLinkApi: b.mutation<Result<UseLink>, Arg<UseLink>>({
     query: (args) => (norbix) => norbix.api.code.useCodeWorkflowResumeLink(args),
     invalidatesTags: (res, _err, arg) => [RUNS, runTag(arg, res), linkTag(arg)],
+  }),
+
+  /** Calls an installed Marketplace function as the signed-in user (`functionViewId`, `payload`): `{ isSuccess, output, vendorRequestId }`. */
+  invokeMarketplaceFunctionApi: b.mutation<Result<InvokeFunction>, Arg<InvokeFunction>>({
+    query: (args) => (norbix) => norbix.api.code.invokeMarketplaceFunction(args),
   }),
 });

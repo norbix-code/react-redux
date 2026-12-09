@@ -658,6 +658,24 @@ added on a connection (`func_…`). Every tag is of type `CodeMarketplace`.
 Revealing secrets is a mutation on purpose: a query would keep the clear values
 in the store's cache.
 
+Your app's signed-in users call an installed function on the project API host
+with `useInvokeMarketplaceFunctionApiMutation` (`norbix.api.code`, core SDK
+4.90.0+). It answers in the same request — `{ isSuccess, output,
+vendorRequestId }` — and touches no cache tag. The user may call it when one of
+their roles holds `marketplace:execute` on the function or its connection. A
+built-in can limit how often one user calls it: over the limit `error` has
+`httpStatus` 429, `errorCode` `CM-ERRORS-MARKETPLACE-055` and
+`retryAfterSeconds`. The POST is not resent, so the call is not paid twice.
+
+```tsx
+const [invoke, { data, error }] = useInvokeMarketplaceFunctionApiMutation();
+await invoke({ functionViewId: 'func_…', payload: { text: 'house', target: 'lt' } });
+// data?.output → { translatedText: 'namas', detectedSourceLanguage: 'en', … }
+if (error && 'errorCode' in error && error.errorCode === 'CM-ERRORS-MARKETPLACE-055') {
+  // this user's limit: try again in error.retryAfterSeconds seconds
+}
+```
+
 ```tsx
 const { data: listings } = useGetMarketplaceListingsQuery({ search: 'slack' });
 const [invoke] = useInvokeMarketplaceFunctionMutation();
