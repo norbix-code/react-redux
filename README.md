@@ -691,6 +691,27 @@ const { data } = useGetMarketplaceFunctionRunsQuery({
 });
 ```
 
+### Composio listings and discovery
+
+Composio toolkits (Gmail, HubSpot, Jira …) are Code Marketplace listings with
+`source: 'Composio'`, run with your own Composio key (core SDK with
+`getMarketplaceCategories` / `discoverMarketplace`).
+`useGetMarketplaceCategoriesQuery()` lists the capability categories and the
+catalog size; `useDiscoverMarketplaceQuery({ category | vendor, pageSize,
+startingAfter })` answers what is `ready`, `onConnection` and `notConnected`.
+Categories provide `LISTINGS`; discover provides `LISTINGS` and `INTEGRATIONS`,
+so a connection write refetches it — refetch it yourself after adding a
+function. `useGetMarketplaceListingsQuery({ sources: ['Composio'] })` filters
+the catalog, `useGetMarketplaceFunctionCatalogQuery` pages with `pageSize` /
+`startingAfter` / `prefix`, and `useSaveMarketplaceIntegrationMutation` takes
+the write-only `composioApiKey` and `composioIntegrationName`.
+
+```tsx
+const { data: categories } = useGetMarketplaceCategoriesQuery({});
+const { data: found } = useDiscoverMarketplaceQuery({ category: 'email', pageSize: 20 });
+// found?.ready, found?.onConnection, found?.notConnected, found?.hasMore, found?.startingAfter
+```
+
 ## Workflows (beta)
 
 Beta: workflows are in beta; bugs may occur. Every workflow route has a hook,

@@ -26,6 +26,11 @@ import type { Arg, Result } from '../types.js';
  *   - `<functionViewId>`         — one function and its tokens
  *   - `RUNS`                     — the last runs of a trigger or task (core SDK 4.21.0)
  *
+ * Discovery (campaign feat/composio, routes 31 / 32): the category list provides
+ * `LISTINGS`; a discover answer (ready / onConnection / notConnected) provides
+ * `LISTINGS` and `INTEGRATIONS`, so a connection save, delete, enable or disable
+ * refetches it. Adding a function changes `ready` too — refetch after it.
+ *
  * Installing a workflow listing (core SDK 4.50.0) saves a new workflow's draft, so
  * it invalidates the workflow list (`CodeWorkflows` / `LIST`). Beta: nothing runs.
  *
@@ -70,6 +75,8 @@ export const hubCodeMarketplace = (b: Builder) => {
   type GetFunctionTokens = Fn<'getMarketplaceFunctionTokens'>;
   type InvokeFunction = Fn<'invokeMarketplaceFunction'>;
   type GetRuns = Fn<'getMarketplaceFunctionRuns'>;
+  type GetCategories = Fn<'getMarketplaceCategories'>;
+  type Discover = Fn<'discoverMarketplace'>;
 
   const callHC = (norbix: Norbix) => norbix.hub.code as HC;
 
@@ -235,6 +242,16 @@ export const hubCodeMarketplace = (b: Builder) => {
     }),
     invokeMarketplaceFunction: b.mutation<Result<InvokeFunction>, Arg<InvokeFunction>>({
       query: (args) => (norbix) => callHC(norbix).invokeMarketplaceFunction(args),
+    }),
+
+    // ---- Discovery (campaign feat/composio, routes 31 / 32) ----
+    getMarketplaceCategories: b.query<Result<GetCategories>, Arg<GetCategories>>({
+      query: (args) => (norbix) => callHC(norbix).getMarketplaceCategories(args),
+      providesTags: listings,
+    }),
+    discoverMarketplace: b.query<Result<Discover>, Arg<Discover>>({
+      query: (args) => (norbix) => callHC(norbix).discoverMarketplace(args),
+      providesTags: [...listings, { type: T, id: 'INTEGRATIONS' }],
     }),
 
     // ---- Last runs (core SDK 4.21.0) ----

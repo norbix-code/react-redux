@@ -186,6 +186,15 @@ const CASES: Array<
     { triggerId: 'trg_1p4R3gTobGZpD6fXvHT4rd', limit: 5 },
     { triggerId: 'trg_1p4R3gTobGZpD6fXvHT4rd', limit: 5 },
   ],
+  ['getMarketplaceCategories', 'query', 'GET', '/code/marketplace/categories', {}, {}],
+  [
+    'discoverMarketplace',
+    'query',
+    'GET',
+    '/code/marketplace/discover',
+    { category: 'email', pageSize: 20, startingAfter: 'tok_1' },
+    { category: 'email', pageSize: 20, startingAfter: 'tok_1' },
+  ],
 ];
 const NAMES = CASES.map((c) => c[0]);
 
@@ -196,7 +205,7 @@ function tagsFor(tags: Tags | undefined, arg: unknown): unknown {
 const endpoints = hubCodeMarketplace(fakeBuilder()) as unknown as Record<string, Def>;
 
 describe('hubCodeMarketplace', () => {
-  it('wraps the 29 marketplace methods of the published core SDK', () => {
+  it('wraps the 31 marketplace methods of the published core SDK', () => {
     expect(Object.keys(endpoints).sort()).toEqual([...NAMES].sort());
   });
 
@@ -320,6 +329,18 @@ describe('hubCodeMarketplace', () => {
     ).toEqual([
       { type: 'CodeMarketplace', id: 'int_other' },
       { type: 'CodeMarketplace', id: 'ACCESS:int_other' },
+    ]);
+  });
+
+  it('discovery: categories provide LISTINGS; discover provides LISTINGS and INTEGRATIONS (routes 31 / 32)', () => {
+    expect(endpoints['getMarketplaceCategories']!.__kind).toBe('query');
+    expect(tagsFor(endpoints['getMarketplaceCategories']!.providesTags, {})).toEqual([
+      { type: 'CodeMarketplace', id: 'LISTINGS' },
+    ]);
+    expect(endpoints['discoverMarketplace']!.__kind).toBe('query');
+    expect(tagsFor(endpoints['discoverMarketplace']!.providesTags, { vendor: 'hubspot' })).toEqual([
+      { type: 'CodeMarketplace', id: 'LISTINGS' },
+      { type: 'CodeMarketplace', id: 'INTEGRATIONS' },
     ]);
   });
 
