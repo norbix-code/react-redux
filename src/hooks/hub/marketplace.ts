@@ -48,6 +48,7 @@ export const hubCodeMarketplace = (b: Builder) => {
   type GetListings = Fn<'getMarketplaceListings'>;
   type GetListing = Fn<'getMarketplaceListing'>;
   type GetListingFunctionTokens = Fn<'getMarketplaceListingFunctionTokens'>;
+  type GetListingTools = Fn<'getMarketplaceListingTools'>;
   type InstallWorkflow = Fn<'installMarketplaceWorkflow'>;
   type GetIntegrations = Fn<'getMarketplaceIntegrations'>;
   type GetIntegration = Fn<'getMarketplaceIntegration'>;
@@ -115,6 +116,12 @@ export const hubCodeMarketplace = (b: Builder) => {
       Arg<GetListingFunctionTokens>
     >({
       query: (args) => (norbix) => callHC(norbix).getMarketplaceListingFunctionTokens(args),
+      providesTags: listings,
+    }),
+    // A listing's tools before any connection exists, paged by key
+    // (pageSize, startingAfter, prefix) — core SDK 4.98.0+.
+    getMarketplaceListingTools: b.query<Result<GetListingTools>, Arg<GetListingTools>>({
+      query: (args) => (norbix) => callHC(norbix).getMarketplaceListingTools(args),
       providesTags: listings,
     }),
 

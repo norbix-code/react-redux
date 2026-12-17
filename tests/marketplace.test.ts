@@ -67,6 +67,14 @@ const CASES: Array<
     { listingViewId: LISTING, functionKey: 'slack.post-message' },
     {},
   ],
+  [
+    'getMarketplaceListingTools',
+    'query',
+    'GET',
+    `/code/marketplace/listings/${LISTING}/tools`,
+    { listingViewId: LISTING, pageSize: 50, startingAfter: 'GMAIL_A', prefix: 'gmail_fetch' },
+    { pageSize: 50, startingAfter: 'GMAIL_A', prefix: 'gmail_fetch' },
+  ],
   ['getMarketplaceIntegrations', 'query', 'GET', '/code/marketplace/integrations', {}, {}],
   ['getMarketplaceIntegration', 'query', 'GET', I, IDS, {}],
   [
@@ -205,7 +213,7 @@ function tagsFor(tags: Tags | undefined, arg: unknown): unknown {
 const endpoints = hubCodeMarketplace(fakeBuilder()) as unknown as Record<string, Def>;
 
 describe('hubCodeMarketplace', () => {
-  it('wraps the 31 marketplace methods of the published core SDK', () => {
+  it('wraps the 32 marketplace methods of the published core SDK', () => {
     expect(Object.keys(endpoints).sort()).toEqual([...NAMES].sort());
   });
 
@@ -228,6 +236,7 @@ describe('hubCodeMarketplace', () => {
       'getMarketplaceListings',
       'getMarketplaceListing',
       'getMarketplaceListingFunctionTokens',
+      'getMarketplaceListingTools',
     ]) {
       expect(tagsFor(endpoints[key]!.providesTags, {})).toEqual([
         { type: 'CodeMarketplace', id: 'LISTINGS' },
