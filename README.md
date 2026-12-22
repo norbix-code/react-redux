@@ -187,6 +187,7 @@ A _curated_ set of hooks for the most common endpoints. Every hook is end-to-end
 | `useMakeFilePrivateMutation`          | `hub.files.makeFilePrivate`                                                                           | invalidates `Files`                                                        |
 | `useMakeFolderPublicMutation`         | `hub.files.makeFolderPublic`                                                                          | invalidates `Files`                                                        |
 | `useMakeFolderPrivateMutation`        | `hub.files.makeFolderPrivate`                                                                         | invalidates `Files`                                                        |
+| `useUpdateFilesMaxUploadSizeMutation` | `hub.files.updateFilesMaxUploadSize` (the biggest file the project accepts, 1 to 5120 MB)             | invalidates `Projects` (the limit is `maxUploadSizeMb` on the project)     |
 
 > **Need a hook we don't ship?** Two options. (1) Drop down to the SDK with `useNorbix()` for a one-off call. (2) Add a new file under `src/hooks/api/` or `src/hooks/hub/`, follow the pattern of the others, and open a PR.
 
