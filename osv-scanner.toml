@@ -246,3 +246,9 @@ reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBund
 id = "GHSA-9239-v992-p74f"
 ignoreUntil = 2027-01-01T00:00:00Z
 reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and the fix is tar 8.0.0, which npm 12.2.3, the latest, does not bundle yet. Dev-only, never shipped in @norbix.ai/react-redux (npm ls --omit=dev: empty). Owner decision 2026-12-08: ignore until 2027-01-01, then re-check."
+
+# Added 2026-12-22 (files upload limit round; owner: "Approve exception").
+[[IgnoredVulns]]
+id = "GHSA-fc4x-77cm-c82f"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "promzard 3.0.1 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and OSV lists no fixed version (last affected 4.0.0). Dev-only, never shipped in @norbix.ai/react-redux. Owner decision 2026-12-22: ignore until 2027-01-31, then re-check."
