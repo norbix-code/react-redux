@@ -58,6 +58,7 @@ function fakeNorbix() {
     'makeFilePrivate',
     'makeFolderPublic',
     'makeFolderPrivate',
+    'updateFilesMaxUploadSize',
   ];
   const apiNames = [
     'commitUpload',
@@ -79,7 +80,7 @@ function fakeNorbix() {
 describe('hubFiles', () => {
   const endpoints = hubFiles(fakeBuilder().builder) as unknown as Record<string, Def>;
 
-  it('covers all 22 hub Files endpoints of the core SDK', () => {
+  it('covers all 23 hub Files endpoints of the core SDK', () => {
     expect(Object.keys(endpoints).sort()).toEqual(
       [
         'disableFiles',
@@ -104,6 +105,7 @@ describe('hubFiles', () => {
         'makeFilePrivate',
         'makeFolderPublic',
         'makeFolderPrivate',
+        'updateFilesMaxUploadSize',
       ].sort(),
     );
   });
@@ -133,6 +135,20 @@ describe('hubFiles', () => {
       expect(endpoints[key].__kind).toBe('mutation');
       expect(endpoints[key].invalidatesTags).toEqual(['Files']);
     }
+  });
+
+  it('updateFilesMaxUploadSize reaches the SDK method and refreshes the project', async () => {
+    const { calls, client } = fakeNorbix();
+    const def = (hubFiles(fakeBuilder().builder) as unknown as Record<string, Def>)
+      .updateFilesMaxUploadSize!;
+
+    await def.query({ maxUploadSizeMb: 1024 })(client);
+
+    expect(calls).toEqual([
+      { method: 'hub.updateFilesMaxUploadSize', args: { maxUploadSizeMb: 1024 } },
+    ]);
+    expect(def.__kind).toBe('mutation');
+    expect(def.invalidatesTags).toEqual(['Projects']);
   });
 
   it('testFilesIntegration is a mutation and invalidates nothing', () => {

@@ -27,6 +27,7 @@
 //   DELETE /{version}/files/triggers/{triggerId}
 //   PATCH  /{version}/files/triggers/{triggerId}/enable
 //   PATCH  /{version}/files/triggers/{triggerId}/disable
+//   PATCH  /{version}/files/settings/max-upload-size
 import type { Norbix } from '@norbix.ai/ts';
 
 import type { Builder } from '../index.js';
@@ -54,9 +55,10 @@ type MakeFilePublic = Norbix['hub']['files']['makeFilePublic'];
 type MakeFilePrivate = Norbix['hub']['files']['makeFilePrivate'];
 type MakeFolderPublic = Norbix['hub']['files']['makeFolderPublic'];
 type MakeFolderPrivate = Norbix['hub']['files']['makeFolderPrivate'];
+type UpdateFilesMaxUploadSize = Norbix['hub']['files']['updateFilesMaxUploadSize'];
 
 /**
- * `hub.files` — 22 endpoints, 1:1 with the core SDK.
+ * `hub.files` — 23 endpoints, 1:1 with the core SDK.
  */
 export const hubFiles = (b: Builder) => ({
   disableFiles: b.mutation<Result<DisableFiles>, Arg<DisableFiles>>({
@@ -104,7 +106,10 @@ export const hubFiles = (b: Builder) => ({
     invalidatesTags: ['FilesIntegrations'],
   }),
 
-  disableFilesIntegration: b.mutation<Result<DisableFilesIntegration>, Arg<DisableFilesIntegration>>({
+  disableFilesIntegration: b.mutation<
+    Result<DisableFilesIntegration>,
+    Arg<DisableFilesIntegration>
+  >({
     query: (args) => (norbix) => norbix.hub.files.disableFilesIntegration(args),
     invalidatesTags: ['FilesIntegrations'],
   }),
@@ -129,7 +134,10 @@ export const hubFiles = (b: Builder) => ({
     invalidatesTags: ['FilesIntegrations'],
   }),
 
-  setFilesIntegrationAsDefault: b.mutation<Result<SetFilesIntegrationAsDefault>, Arg<SetFilesIntegrationAsDefault>>({
+  setFilesIntegrationAsDefault: b.mutation<
+    Result<SetFilesIntegrationAsDefault>,
+    Arg<SetFilesIntegrationAsDefault>
+  >({
     query: (args) => (norbix) => norbix.hub.files.setFilesIntegrationAsDefault(args),
     invalidatesTags: ['FilesIntegrations'],
   }),
@@ -192,4 +200,13 @@ export const hubFiles = (b: Builder) => ({
     invalidatesTags: ['Files'],
   }),
 
+  // The biggest file the project accepts. It lives on the project
+  // (`ProjectDto.maxUploadSizeMb`, none = 500), so the `Projects` tag goes.
+  updateFilesMaxUploadSize: b.mutation<
+    Result<UpdateFilesMaxUploadSize>,
+    Arg<UpdateFilesMaxUploadSize>
+  >({
+    query: (args) => (norbix) => norbix.hub.files.updateFilesMaxUploadSize(args),
+    invalidatesTags: ['Projects'],
+  }),
 });
