@@ -346,7 +346,7 @@ For a signed-in project user. `useStartEndUserChatTurnMutation` answers at once 
 | `useTestEmbeddingIntegrationMutation`   | `hub.ai.testEmbeddingIntegration`      | invalidates `Ai`       |
 | `useSetLlmIntegrationAsDefaultMutation` | `hub.ai.setLlmIntegrationAsDefault`    | invalidates `Ai`       |
 
-### Project settings, CORS, languages, admin portal, legal, AI service users — `norbix.hub.account`
+### Project settings, CORS, languages, admin portal, AI service users — `norbix.hub.account`
 
 Every call takes the `projectId` (or the `norbix-project-id` header your client sets) plus the field it changes. Queries provide `Projects`; mutations invalidate `Projects`, so an open `useGetProjectQuery` refetches after a change. AI settings, assistants and usage are in the table above; LLM / MCP integrations are `hub.ai` (`useGetLlmIntegrationsQuery`, `useSaveLlmIntegrationMutation`, `useSetLlmIntegrationAsDefaultMutation`, …). Regions: `useUpdateProjectRegionsMutation` is served by `hub.regions` (it is spread after `hub.account`).
 
@@ -370,7 +370,6 @@ Every call takes the `projectId` (or the `norbix-project-id` header your client 
 | `useUpdateProjectLanguagesMutation`       | `hub.account.updateProjectLanguages`       | invalidates `Projects` |
 | `useUpdateProjectDefaultLanguageMutation` | `hub.account.updateProjectDefaultLanguage` | invalidates `Projects` |
 | `useUpdateProjectAdminUrlMutation`        | `hub.account.updateProjectAdminUrl`        | invalidates `Projects` |
-| `useUpdateProjectLegalDocumentsMutation`  | `hub.account.updateProjectLegalDocuments`  | invalidates `Projects` |
 | `useGetAdminPortalStructureQuery`         | `hub.account.getAdminPortalStructure`      | provides `Projects`    |
 | `useAssignAdminPortalServiceUserMutation` | `hub.account.assignAdminPortalServiceUser` | invalidates `Projects` |
 | `useCreateAiServiceUserMutation`          | `hub.account.createAiServiceUser`          | invalidates `Projects` |
@@ -387,14 +386,12 @@ const [setOrigins] = useUpdateProjectAllowedOriginsMutation();
 await setOrigins({ projectId, origins: ['https://app.example.com'] }).unwrap();
 ```
 
-### Public project config and legal — `norbix.api.public` (no sign-in)
+### Public project config — `norbix.api.public` (no sign-in)
 
 | Hook                             | SDK method                          | Cache                          |
 | -------------------------------- | ----------------------------------- | ------------------------------ |
 | `useGetPublicProjectConfigQuery` | `api.public.getPublicProjectConfig` | provides `Config/PUBLIC`       |
-| `useGetPublicProjectLegalQuery`  | `api.public.getPublicProjectLegal`  | provides `Config/LEGAL:<kind>` |
 
-A legal document is public as soon as the project saves it (`useUpdateProjectLegalDocumentsMutation`).
 
 ## Public file links
 

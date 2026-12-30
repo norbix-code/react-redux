@@ -4,7 +4,7 @@ import { apiPublic } from '../src/hooks/api/public.js';
 import { hubAccount } from '../src/hooks/hub/account.js';
 
 /**
- * Project module (settings, CORS, languages, regions, admin portal, legal,
+ * Project module (settings, CORS, languages, regions, admin portal,
  * AI settings, AI service users, public config). The hooks are a 1:1 wrapper,
  * so the contract is: the right SDK method, my arguments, query vs mutation,
  * and the cache tag. No HTTP, no provider.
@@ -67,7 +67,6 @@ const PROJECT_MUTATIONS = [
   'updateProjectDefaultLanguage',
   'updateProjectRegions',
   'updateProjectAdminUrl',
-  'updateProjectLegalDocuments',
   'assignAdminPortalServiceUser',
   'updateProjectAiSettings',
   'createProjectAiAssistant',
@@ -79,7 +78,7 @@ const PROJECT_MUTATIONS = [
   'revokeAiServiceUserKey',
 ] as const;
 
-const PUBLIC = ['getPublicProjectConfig', 'getPublicProjectLegal'] as const;
+const PUBLIC = ['getPublicProjectConfig'] as const;
 
 /** Tags a query provides, given its argument. */
 function tagsOf(def: Def, arg: unknown): unknown {
@@ -130,17 +129,5 @@ describe('Project hooks — api.public (Admin Portal, no sign-in)', () => {
     expect(tagsOf(def, {})).toEqual([{ type: 'Config', id: 'PUBLIC' }]);
     await def.query({})(client);
     expect(calls).toEqual([{ method: 'api.public.getPublicProjectConfig', args: {} }]);
-  });
-
-  it('getPublicProjectLegal is a query cached per document kind', async () => {
-    const { calls, client } = fakeNorbix();
-    const def = defs['getPublicProjectLegal']!;
-    expect(def.__kind).toBe('query');
-    expect(tagsOf(def, { kind: 'privacy' })).toEqual([{ type: 'Config', id: 'LEGAL:privacy' }]);
-    expect(tagsOf(def, undefined)).toEqual([{ type: 'Config', id: 'LEGAL:unknown' }]);
-    await def.query({ kind: 'terms' })(client);
-    expect(calls).toEqual([
-      { method: 'api.public.getPublicProjectLegal', args: { kind: 'terms' } },
-    ]);
   });
 });
