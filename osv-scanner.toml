@@ -252,3 +252,63 @@ reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBund
 id = "GHSA-fc4x-77cm-c82f"
 ignoreUntil = 2027-01-31T00:00:00Z
 reason = "promzard 3.0.1 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and OSV lists no fixed version (last affected 4.0.0). Dev-only, never shipped in @norbix.ai/react-redux. Owner decision 2026-12-22: ignore until 2027-01-31, then re-check."
+
+[[IgnoredVulns]]
+id = "GHSA-2h56-6pjq-xv8m"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-5mp5-f8vr-fwgg"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-5vw7-xqq4-x9hg"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-8282-h5g3-523j"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-844h-fxvq-x544"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-9pfw-68pj-348w"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-fv35-hr65-fh5c"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-hjrx-998g-jwmr"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-p4w4-63wp-74wq"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-q375-c72j-q2hj"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-qm2x-gh7j-rqqf"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-67xj-gfww-g738"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "postcss-selector-parser 7.1.6 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
