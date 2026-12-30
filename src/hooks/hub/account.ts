@@ -58,7 +58,6 @@ type UpdateProjectAiAssistant = Norbix['hub']['account']['updateProjectAiAssista
 type DeleteProjectAiAssistant = Norbix['hub']['account']['deleteProjectAiAssistant'];
 type GetProjectAiUsage = Norbix['hub']['account']['getProjectAiUsage'];
 type UpdateProjectAdminUrl = Norbix['hub']['account']['updateProjectAdminUrl'];
-type UpdateProjectLegalDocuments = Norbix['hub']['account']['updateProjectLegalDocuments'];
 type GetAdminPortalStructure = Norbix['hub']['account']['getAdminPortalStructure'];
 type AssignAdminPortalServiceUser = Norbix['hub']['account']['assignAdminPortalServiceUser'];
 type CreateAiServiceUser = Norbix['hub']['account']['createAiServiceUser'];
@@ -352,14 +351,6 @@ export const hubAccount = (b: Builder) => ({
 
   updateProjectAdminUrl: b.mutation<Result<UpdateProjectAdminUrl>, Arg<UpdateProjectAdminUrl>>({
     query: (args) => (norbix) => norbix.hub.account.updateProjectAdminUrl(args),
-    invalidatesTags: ['Projects'],
-  }),
-
-  updateProjectLegalDocuments: b.mutation<
-    Result<UpdateProjectLegalDocuments>,
-    Arg<UpdateProjectLegalDocuments>
-  >({
-    query: (args) => (norbix) => norbix.hub.account.updateProjectLegalDocuments(args),
     invalidatesTags: ['Projects'],
   }),
 
