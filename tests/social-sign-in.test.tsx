@@ -115,6 +115,41 @@ describe('useSignInWithIdTokenMutation', () => {
   });
 });
 
+describe('useMergeSocialSignInMutation', () => {
+  it('POST /v3/membership/auth/social/{provider}/merge with ticket, password and verifier, no credentials, and stores the JWT', async () => {
+    const { fetch, norbix, baseQuery } = client(tokenAnswer, { bearerToken: 'old.jwt' });
+    const result = await run(baseQuery, auth, 'mergeSocialSignIn', {
+      provider: 'google',
+      ticket: 'tkt-1',
+      password: 'Memonerd-Pass-2026!',
+      codeVerifier: 'v'.repeat(43),
+    });
+
+    const [url, init] = fetch.mock.calls[0]!;
+    expect(init?.method).toBe('POST');
+    expect(url).toBe('https://api.test/v3/membership/auth/social/google/merge');
+    expect(JSON.parse(init?.body as string)).toEqual({
+      ticket: 'tkt-1',
+      password: 'Memonerd-Pass-2026!',
+      codeVerifier: 'v'.repeat(43),
+    });
+    expect(new Headers(init?.headers).get('Authorization')).toBeNull();
+    expect(result).toMatchObject({ data: { bearerToken: 'a.b.c', userId: 'usr_1' } });
+    expect(norbix.getConfig().bearerToken).toBe('a.b.c');
+  });
+
+  it('without a ticket or password: an error, and no request', async () => {
+    const { fetch, baseQuery } = client(tokenAnswer);
+    const result = await run(baseQuery, auth, 'mergeSocialSignIn', {
+      provider: 'google',
+      ticket: '',
+      password: 'x',
+    });
+    expect(result).toHaveProperty('error');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
 describe('exchange sends no credentials', () => {
   it.each(['exchangeSocialCode', 'exchangeSocialSignInCode'])(
     '%s: no Authorization, though the client holds an old JWT',
@@ -277,11 +312,16 @@ describe('native social sign-in (sup_5mQE)', () => {
   const FRANKFURT_HOST = 'https://pr-75af6526cea04a7486d4be6198c6e709.api.norbix.ai/';
 
   it("useSocialSignInUrl builds the start on the project's own host, never the shared api.norbix.ai", () => {
-    const norbix = new Norbix({ projectId: FRANKFURT, apiKey: 'k', fetch: vi.fn() as never }, { envSource: {} });
+    const norbix = new Norbix(
+      { projectId: FRANKFURT, apiKey: 'k', fetch: vi.fn() as never },
+      { envSource: {} },
+    );
     const { result } = renderHook(() => useSocialSignInUrl('google'), {
       wrapper: ({ children }) => <NorbixProvider client={norbix}>{children}</NorbixProvider>,
     });
-    expect(result.current.startsWith(`${FRANKFURT_HOST}v3/membership/auth/social/google?`)).toBe(true);
+    expect(result.current.startsWith(`${FRANKFURT_HOST}v3/membership/auth/social/google?`)).toBe(
+      true,
+    );
   });
 
   it('useBeginSocialSignIn gives the start URL with the app returnUrl and a PKCE challenge, and a verifier; no request', async () => {

@@ -12,6 +12,7 @@ type ExchangeSocialCodeFn = Norbix['api']['auth']['exchangeSocialCode'];
 type CompleteSocialSignInFn = Norbix['api']['auth']['completeSocialSignIn'];
 type SignInWithIdTokenFn = Norbix['api']['auth']['signInWithIdToken'];
 type CompleteSocialSignInFromUrlFn = Norbix['api']['auth']['completeSocialSignInFromUrl'];
+type MergeSocialSignInFn = Norbix['api']['auth']['mergeSocialSignIn'];
 
 /**
  * Auth-related endpoints.
@@ -38,6 +39,12 @@ type CompleteSocialSignInFromUrlFn = Norbix['api']['auth']['completeSocialSignIn
  *   Facebook) and sends the token (`{ provider, idToken, rawNonce, … }`;
  *   `createNonce()` from `@norbix.ai/ts` makes the nonce). Like `login`, it
  *   stores the JWT on a client with no `auth` mode.
+ * - `mergeSocialSignIn` is the merge step: a social sign-in answered
+ *   `merge_required` (the e-mail belongs to a password account that never
+ *   verified it — `kind: 'mergeRequired'` from `completeSocialSignIn`, or
+ *   `readSocialMergeRequired(error)` from `@norbix.ai/ts` on a failed
+ *   `signInWithIdToken`). Send `{ provider, ticket, password, codeVerifier? }`;
+ *   like `login`, it stores the JWT on a client with no `auth` mode.
  */
 const SIGNED_IN_TAGS = [
   { type: 'MembershipUsers', id: 'LIST' },
@@ -94,6 +101,20 @@ export const apiAuth = (b: Builder) => ({
     invalidatesTags: SIGNED_IN_TAGS,
   }),
 
+  mergeSocialSignIn: b.mutation<
+    Awaited<ReturnType<MergeSocialSignInFn>>,
+    { provider: Parameters<MergeSocialSignInFn>[0] } & Parameters<MergeSocialSignInFn>[1]
+  >({
+    query:
+      ({ provider, ...input }) =>
+      async (norbix) => {
+        const result = await norbix.api.auth.mergeSocialSignIn(provider, input);
+        if (!norbix.getConfig().auth) norbix.setBearerToken(result.bearerToken);
+        return result;
+      },
+    invalidatesTags: SIGNED_IN_TAGS,
+  }),
+
   signInWithIdToken: b.mutation<
     Awaited<ReturnType<SignInWithIdTokenFn>>,
     { provider: Parameters<SignInWithIdTokenFn>[0] } & Parameters<SignInWithIdTokenFn>[1]
@@ -120,7 +141,9 @@ export const apiAuth = (b: Builder) => ({
     query:
       ({ callbackUrl, codeVerifier }) =>
       async (norbix) => {
-        const done = await norbix.api.auth.completeSocialSignInFromUrl(callbackUrl, { codeVerifier });
+        const done = await norbix.api.auth.completeSocialSignInFromUrl(callbackUrl, {
+          codeVerifier,
+        });
         if (done.kind === 'signedIn' && !norbix.getConfig().auth) {
           norbix.setBearerToken(done.result.bearerToken);
         }

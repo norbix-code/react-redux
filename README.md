@@ -388,10 +388,9 @@ await setOrigins({ projectId, origins: ['https://app.example.com'] }).unwrap();
 
 ### Public project config — `norbix.api.public` (no sign-in)
 
-| Hook                             | SDK method                          | Cache                          |
-| -------------------------------- | ----------------------------------- | ------------------------------ |
-| `useGetPublicProjectConfigQuery` | `api.public.getPublicProjectConfig` | provides `Config/PUBLIC`       |
-
+| Hook                             | SDK method                          | Cache                    |
+| -------------------------------- | ----------------------------------- | ------------------------ |
+| `useGetPublicProjectConfigQuery` | `api.public.getPublicProjectConfig` | provides `Config/PUBLIC` |
 
 ## Public file links
 
@@ -1200,6 +1199,21 @@ await signInWithIdToken({
   givenName: credential.fullName?.givenName ?? undefined, // Apple, first sign-in only
   familyName: credential.fullName?.familyName ?? undefined,
 }).unwrap();
+```
+
+**The merge step (`merge_required`).** The e-mail the provider proved may belong to a user who signed up with a password and never verified it. The gateway then does not sign in; `useCompleteSocialSignInMutation` answers `{ kind: 'mergeRequired', provider, ticket, email, codeVerifier }` (the web), and a failed `useSignInWithIdTokenMutation` carries it in its error (`readSocialMergeRequired(error)` from `@norbix.ai/ts`). Ask the person for that account's password once and call `useMergeSocialSignInMutation` with `{ provider, ticket, password, codeVerifier }`: the e-mail is verified, the provider is linked, and the JWT is stored like `login`. A wrong password is a 401 `CM-ERRORS-MEMBERSHIP-069` with `AttemptsLeft` (5 per ticket); a used-up or expired ticket is `CM-ERRORS-MEMBERSHIP-070` — start the sign-in again. Needs `@norbix.ai/ts` 4.103.0 and a gateway with the merge step.
+
+```tsx
+const [mergeSocialSignIn] = useMergeSocialSignInMutation();
+const done = await norbix.api.auth.completeSocialSignIn();
+if (done.kind === 'mergeRequired') {
+  await mergeSocialSignIn({
+    provider: done.provider,
+    ticket: done.ticket,
+    password: await askForPassword(done.email),
+    codeVerifier: done.codeVerifier,
+  }).unwrap();
+}
 ```
 
 The browser way on a phone (also for GitHub and X): `norbix.api.auth.beginSocialSignIn(provider, { returnUrl: 'com.example.app://auth/callback' })` with an address saved in Membership → App return addresses, then `completeSocialSignInFromUrl`. There are no OAuth modes any more: `returnUrl` says where the user lands; without it, the environment's Admin Portal `/oauth/callback`. Needs the `@norbix.ai/ts` release that adds `signInWithIdToken`.
