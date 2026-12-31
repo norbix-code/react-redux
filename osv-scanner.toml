@@ -312,3 +312,15 @@ reason = "tar 7.5.22 is bundled inside the npm package (node_modules/npm, inBund
 id = "GHSA-67xj-gfww-g738"
 ignoreUntil = 2027-01-31T00:00:00Z
 reason = "postcss-selector-parser 7.1.6 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still bundle this version (checked 2026-12-30). Dev-only, never shipped in @norbix.ai/react-redux."
+
+# Added 2026-12-31 (social merge step round): two new advisories on npm's bundled glob, the same situation as the
+# entries above — the SDK release (sdk-ts 3842975) ignores them the same way.
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "glob 13.0.6 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still depend on glob ^13 (checked 2026-12-31). Dev-only, never shipped in @norbix.ai/react-redux."
+
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+ignoreUntil = 2027-01-31T00:00:00Z
+reason = "glob 13.0.6 is bundled inside the npm package (node_modules/npm, inBundle) that the release tooling (semantic-release) installs; npm overrides cannot reach bundled files and npm 11.21.3 / 12.2.3, the latest, still depend on glob ^13 (checked 2026-12-31). Dev-only, never shipped in @norbix.ai/react-redux."
